@@ -113,21 +113,19 @@ A change **must** carry the `security-review` label and complete
 
 These paths are auto-labelled by `.github/labeler.yml`. **Any phase that exposes
 Mullwise to the internet requires a full threat-model update**
-(`docs/security/threat-model.md`) and a recorded review before deploy.
+([`docs/security/threat-model.md`](docs/security/threat-model.md)) and a recorded
+review before deploy.
 
-The review checklist and the threat model are P0 deliverables that haven't been
-written yet. Until they exist, complete the *Security & privacy* section of the PR
-template, and use `plan.securityPlan` in
-[`docs/architecture/design-plan.json`](docs/architecture/design-plan.json) as the
-draft threat model.
+For a `security-review` PR, work through
+[`docs/security/review-checklist.md`](docs/security/review-checklist.md) and complete
+the *Security & privacy* section of the PR template. Host-side hygiene (traces outside
+the vault, purge steps) is in [`docs/security/host-hygiene.md`](docs/security/host-hygiene.md).
 
 ## 6. Testing levels
 
-The testing strategy (`docs/testing/strategy.md`) hasn't been written yet. Until it
-exists, the testing matrix is `plan.testingMatrix` in
-[`docs/architecture/design-plan.json`](docs/architecture/design-plan.json). In short:
-static → unit → property-based → integration → contract → E2E → skill evals →
-mutation → security. A bug fix lands with a test that failed before the fix.
+See [`docs/testing/strategy.md`](docs/testing/strategy.md). In short: static → unit →
+property-based → integration → contract → E2E → skill evals → mutation → security.
+A bug fix lands with a test that failed before the fix.
 
 ## 7. Releases
 

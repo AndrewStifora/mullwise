@@ -36,9 +36,13 @@ yet. The research, product decisions and design are in `docs/`:
 | [Verified platform & engineering facts](docs/research/platform-and-engineering-facts.md) | Fact-checked Claude, MCP, GitHub and tooling facts that the design relies on |
 | [Roadmap](docs/architecture/roadmap.md) | Architecture summary, phases, and decisions that override the design plan |
 | [Design plan](docs/architecture/design-plan.json) | The full design: plan, ADR drafts, backlog |
+| [Threat model](docs/security/threat-model.md) | Assets, trust boundaries, threats and mitigations (skeleton) |
+| [Security review checklist](docs/security/review-checklist.md) | What a `security-review` PR must check |
+| [Host hygiene](docs/security/host-hygiene.md) | Traces outside the vault and how to purge them |
+| [Testing strategy](docs/testing/strategy.md) | Test levels, tools and when each runs |
 
-The ADRs, threat model, security review checklist and testing strategy are P0
-deliverables that are still to come.
+The ADRs are still drafts inside the design plan. They become separate docs as the
+spikes in P0 settle them.
 
 ## Principles
 

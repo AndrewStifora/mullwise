@@ -9,8 +9,8 @@ This page lists each place a copy can land, what Mullwise does about it, and
 what you do. The in-app mitigations are short transcript retention in the
 workspace, auto memory off, and a warning in `status`.
 
-The threat model (`docs/security/threat-model.md`) and the ADRs are not on `main`
-yet. This page refers to them by name only.
+See the [threat model](threat-model.md) for the threats these steps mitigate. The
+ADRs are not on `main` yet, so this page refers to them by name only.
 
 ## Residuals
 

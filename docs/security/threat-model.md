@@ -147,8 +147,7 @@ at v1**. Mitigation IDs refer to section 5.
 - A stored note can still try to steer Claude. Framing lowers the risk and does
   not remove it.
 
-Details and the purge checklist: `docs/security/host-hygiene.md` (not yet on
-`main`).
+Details and the purge checklist: [`host-hygiene.md`](host-hygiene.md).
 
 ## 7. Pending spike items
 
