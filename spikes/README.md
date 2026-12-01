@@ -6,7 +6,7 @@ the outcome and a fallback. Spikes are **not** product code, so the offline boun
 
 | Spike | Question | Run | ADR | Status |
 |---|---|---|---|---|
-| **S1** `s1-plugin/` | Plugin enablement, tool prefix, server environment, `requiresUserInteraction`, text-only channel, deny rules | `node spikes/s1-plugin/run.mjs --enablement` (needs `claude auth login`), plus `s1-plugin/code-tab-checklist.md` | [0005](../docs/architecture/adr/0005-packaging-workspace-scoped-plugin.md) | Docs established. Runs pending. |
+| **S1** `s1-plugin/` | Plugin enablement, tool prefix, server environment, `requiresUserInteraction`, text-only channel, deny rules | `node spikes/s1-plugin/run.mjs --enablement` (needs `claude auth login`), plus `s1-plugin/code-tab-checklist.md` | [0005](../docs/architecture/adr/0005-packaging-workspace-scoped-plugin.md) | ✅ Terminal runs (2026-12-01). Code-tab check open. |
 | **S2** `s2-keyring/` | OS keychain through `@napi-rs/keyring` from fresh, stripped and empty environments | `node spikes/s2-keyring/run.mjs` | [0002](../docs/architecture/adr/0002-key-custody-os-keychain-and-recovery-code.md) | ✅ Windows |
 | **S3** `s3-sqlite/` | `node:sqlite` with several processes, epoch re-checks and a crashed lock holder | `node spikes/s3-sqlite/run.mjs --writers 2 --events 3000 --crash` | [0001](../docs/architecture/adr/0001-sealed-event-log-in-node-sqlite.md) | ✅ Windows, CI on both OSes |
 

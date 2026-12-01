@@ -11,6 +11,7 @@
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -30,11 +31,22 @@ const { values } = parseArgs({
 });
 const only = values.only ? new Set(values.only.split(',')) : null;
 
-const pluginDir = fileURLToPath(new URL('./market/rto-spike', import.meta.url));
+const sourcePluginDir = fileURLToPath(new URL('./market/rto-spike', import.meta.url));
+// defaultEnabled:false keeps the plugin off even under --plugin-dir (verified 2026-12-01),
+// so the tool-behaviour scenarios use a private copy with defaultEnabled:true.
+const pluginDir = join(mkdtempSync(join(tmpdir(), 'rto-spike-plugin-')), 'rto-spike');
+cpSync(sourcePluginDir, pluginDir, { recursive: true });
+const manifest = join(pluginDir, '.claude-plugin', 'plugin.json');
+fs_writeManifest(manifest);
 const marketDir = fileURLToPath(new URL('./market', import.meta.url));
 const RECORD_PREFIX = 'rto-spike-s1-rec-';
 const TOOL = (t) => `mcp__plugin_rto-spike_hello__${t}`;
 const workspaces = [];
+
+function fs_writeManifest(path) {
+  const m = JSON.parse(readFileSync(path, 'utf8'));
+  writeFileSync(path, JSON.stringify({ ...m, defaultEnabled: true }, null, 2));
+}
 
 function workspace(name, settings) {
   const dir = mkdtempSync(join(tmpdir(), `rto-spike-ws-${name}-`));
@@ -226,6 +238,7 @@ try {
     }
   };
   for (const dir of recordDirs()) tidy(dir);
+  tidy(join(pluginDir, '..'));
   for (const dir of workspaces) {
     tidy(dir);
     tidy(join(homedir(), '.claude', 'projects', dir.replace(/[^A-Za-z0-9]/g, '-')));
@@ -250,6 +263,12 @@ function enablement() {
     steps.push(
       cli(['plugin', 'install', 'rto-spike@rto-spike-market', '--scope', 'project'], enabledWs),
     );
+    const afterInstall = JSON.parse(
+      readFileSync(join(enabledWs, '.claude', 'settings.json'), 'utf8'),
+    );
+    steps.push(
+      cli(['plugin', 'enable', 'rto-spike@rto-spike-market', '--scope', 'project'], enabledWs),
+    );
     const projectSettings = existsSync(join(enabledWs, '.claude', 'settings.json'))
       ? JSON.parse(readFileSync(join(enabledWs, '.claude', 'settings.json'), 'utf8'))
       : null;
@@ -268,6 +287,7 @@ function enablement() {
     ).stdout;
     return {
       steps,
+      afterInstall,
       projectSettings,
       inWorkspace: {
         spikeTools: inWorkspace.spikeTools,

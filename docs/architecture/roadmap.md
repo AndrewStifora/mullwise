@@ -50,14 +50,21 @@ Answered earlier: general organizer, subject optional, auto cross-refs, approval
 renames, merges and splits, recall views plus digest, subject kinds, desktop-first,
 public repo, TypeScript, MIT license.
 
-## Deferred questions (asked when their phase starts)
+## Decisions (Andrew, 2026-12-01)
 
-1. Backup destination and cadence
-2. Digest day and time, and the stale threshold
-3. pnpm 11 refresh strategy (manual vs Renovate)
-4. API key for CI evals in a protected environment, or local only
-5. Trello Inbox bridge before P2b
-6. P2b hosting (Cloudflare vs Vercel+Supabase)
-7. Languages you write in
-8. Printable cue card or disclosure ledger earlier than P3
-9. `desktopSessionCleanupPeriodDays` value and training opt-out
+The questions deferred on 2026-09-26, all answered:
+
+| Question | Decision | Lands in |
+|---|---|---|
+| Backups | **Encrypted backup to a local folder you choose** (e.g. an external drive). The digest reminds you **weekly**. | P1a (`rto backup`), P1b (reminder) |
+| Digest | **Mondays 08:00.** A subject is **stale** after **7 days** with open items and no activity. | P1b |
+| Languages | **English only.** Search and subject matching are tuned for English. | P1b |
+| npm updates | **Renovate**, with grouped weekly PRs that respect the 3-day release age. Verify its pnpm 11 support first. Dependabot stays for Actions and security alerts. | Chore issue |
+| Evals | **Run locally only**, on your subscription, before merging skill changes. No API key on GitHub. | P1b, P1.5 (`evals.yml` dropped) |
+| P2b hosting | **Cloudflare Workers** (Durable Object + workers-oauth-provider), holding sealed ciphertext only | P2b, behind the security gate |
+| Trello bridge | **No.** Phone capture waits for the P2b sealed inbox, so no thoughts go to a third party. | — |
+| Extras | **Both, before P3:** a **printable cue card** (talk mode on one page) and a **disclosure ledger** (what was sent to Claude, and when) | P1.5 |
+| Desktop session retention | **30 days** (`desktopSessionCleanupPeriodDays: 30`) | User setting |
+| Method trial (#9) | **Ready but not started.** You run `phase0\setup-lab.ps1` when you want the 10 days to begin. | — |
+
+Training opt-out is a claude.ai account setting (Settings → Privacy). Check it yourself; it can't be set from here.
