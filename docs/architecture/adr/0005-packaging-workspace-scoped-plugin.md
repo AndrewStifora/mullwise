@@ -52,11 +52,11 @@ The server must also refuse to serve anywhere else, as a second line of defence.
 
 | Check | Result |
 |---|---|
-| Allow rule suppresses the prompt for a normal tool, once the folder is trusted | ✅  ran with no prompt |
-|  | ✅ Prompted despite the allow rule, with **no** "don't ask again" option |
+| Allow rule suppresses the prompt for a normal tool, once the folder is trusted | ✅ `hello` ran with no prompt |
+| `requiresUserInteraction` | ✅ Prompted despite the allow rule, with **no** "don't ask again" option |
 | Isolation | ✅ No rto-spike tools in a Code session in another folder |
-| Server environment | Same Node 24.21.0 and protocol 2025-11-25 as the terminal.  is the workspace (113 variables vs 127 in the terminal). |
-| Plugin root | A plugin from a **local-folder marketplace** runs from its source folder ( = the repo path), not from a cache copy |
+| Server environment | Same Node 24.21.0 and protocol 2025-11-25 as the terminal. `CLAUDE_PROJECT_DIR` is the workspace (113 variables vs 127 in the terminal). |
+| Plugin root | A plugin from a **local-folder marketplace** runs from its source folder (`CLAUDE_PLUGIN_ROOT` = the repo path), not from a cache copy |
 
 ## Consequences
 
