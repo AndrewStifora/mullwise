@@ -4,9 +4,9 @@ The full design is in [`design-plan.json`](design-plan.json). It covers the plan
 backlog and critique changes, and was produced by a judge panel: 3 proposals, 2 judges, a synthesis, a critic and a final revision.
 Where it conflicts with the **Decisions** below, the decisions win.
 
-ADR-0001, ADR-0002 and ADR-0005 are accepted and live in [`adr/`](adr/README.md). The
-others are still drafts in `design-plan.json` under `adrs`. An ADR in `adr/` supersedes
-its draft.
+The P0 ADRs (0001–0005, 0007 and 0009) are accepted and live in [`adr/`](adr/README.md).
+ADR-0006 (P1b) and ADR-0008 (P2b) are still drafts in `design-plan.json` under `adrs`. An
+ADR in `adr/` supersedes its draft.
 
 ## Shape
 

@@ -129,8 +129,8 @@ A bug fix lands with a test that failed before the fix.
 
 ## 7. Releases
 
-**No releases yet** (ADR-0007, drafted in
-[`docs/architecture/design-plan.json`](docs/architecture/design-plan.json)). Nothing is published until install docs for other
+**No releases yet**
+([ADR-0007](docs/architecture/adr/0007-branching-ci-gate-dependencies.md)). Nothing is published until install docs for other
 people exist: no tags, no GitHub Releases, no plugin bundle and no `.mcpb`. Until
 then the plugin's version is bumped by hand with `pnpm bump`. That script arrives
 with the plugin in #16.

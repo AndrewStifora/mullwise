@@ -41,8 +41,8 @@ yet. The research, product decisions and design are in `docs/`:
 | [Host hygiene](docs/security/host-hygiene.md) | Traces outside the vault and how to purge them |
 | [Testing strategy](docs/testing/strategy.md) | Test levels, tools and when each runs |
 
-Accepted [architecture decision records](docs/architecture/adr/README.md) (0001, 0002,
-0005) come from the P0 spikes. The remaining ADRs are still drafts inside the design plan.
+The P0 [architecture decision records](docs/architecture/adr/README.md) are accepted. The
+two that belong to later phases (0006, 0008) are still drafts inside the design plan.
 The [Phase 0 method trial](phase0/README.md) runs the organizing method on a Markdown vault
 before product code exists.
 
