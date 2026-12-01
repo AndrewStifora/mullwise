@@ -1,6 +1,6 @@
 # ADR-0005: Packaging (workspace-scoped Claude Code plugin)
 
-- **Status:** Accepted for the terminal. The Code-tab check is still open (see *Open items*).
+- **Status:** Accepted (terminal and Code tab verified 2026-12-01)
 - **Date:** 2026-09-26, amended 2026-12-01 with the S1 empirical runs
 - **Evidence:** Spike S1 (#7): `spikes/s1-plugin/`. Headless runs on Claude Code 2.1.330 (Haiku), Windows 11, Node 24.21.0.
 
@@ -48,13 +48,15 @@ The server must also refuse to serve anywhere else, as a second line of defence.
 | 13 | Plugin copies | Marketplace installs are cached under `~/.claude/plugins/cache/<market>/<plugin>`, with state in `~/.claude/plugins/data/<plugin>-<market>`. The native keychain module ships inside the plugin folder (ADR-0002). |
 | 14 | Deny rules | ✅ `Read(~/AppData/Local/rto/**)` denied Read **despite `--allowedTools Read`**, and also denied Grep on the folder. The canary never appeared in the output. |
 
-### Open items
+### Code tab (2026-12-01, with Andrew)
 
-**Code tab**, 5 minutes with Andrew (`spikes/s1-plugin/code-tab-checklist.md`):
-- [ ] The server environment in a Code-tab session versus the terminal
-- [ ] `requiresUserInteraction` shows a prompt with no "always allow" option
-- [ ] An allow rule suppresses the prompt for a normal tool, once the folder is trusted
-- [ ] The tools are absent from a Code-tab session in another folder
+| Check | Result |
+|---|---|
+| Allow rule suppresses the prompt for a normal tool, once the folder is trusted | ✅  ran with no prompt |
+|  | ✅ Prompted despite the allow rule, with **no** "don't ask again" option |
+| Isolation | ✅ No rto-spike tools in a Code session in another folder |
+| Server environment | Same Node 24.21.0 and protocol 2025-11-25 as the terminal.  is the workspace (113 variables vs 127 in the terminal). |
+| Plugin root | A plugin from a **local-folder marketplace** runs from its source folder ( = the repo path), not from a cache copy |
 
 ## Consequences
 
