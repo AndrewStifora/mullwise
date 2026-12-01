@@ -22,3 +22,10 @@ allowBuilds:
 
 # Only direct dependencies may come from git repositories or tarball URLs.
 blockExoticSubdeps: true
+
+# Security floors for transitive dependencies that osv-scanner flagged
+# (vite GHSA-587h-7wmj-h5pm and others, source-map-js GHSA-68fv-2mgg-jv7q).
+# Drop an entry once every parent resolves to the fixed version on its own.
+overrides:
+  vite: ^8.3.3
+  source-map-js: ^1.2.2
