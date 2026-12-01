@@ -14,9 +14,14 @@ Please include affected version/commit, reproduction steps, and impact.
 
 ## Supported versions
 
-Pre-1.0: only the latest release on `main` receives fixes.
+There are no releases yet (see `CONTRIBUTING.md` §7). Until there are, only the
+latest commit on `main` receives fixes.
 
 ## Data-handling commitments
+
+These are the design commitments for v1. Each enforcement lands with the code it
+covers. The threats behind them are in the
+[threat model](docs/security/threat-model.md).
 
 | Commitment | How it is enforced |
 |---|---|
