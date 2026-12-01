@@ -21,5 +21,7 @@ security-review:
           - lefthook.yml
           - scripts/hooks/**
           - spikes/**
+          - phase0/workspace/**
+          - phase0/*.ps1
           - SECURITY.md
           - docs/security/**
