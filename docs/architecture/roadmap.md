@@ -4,8 +4,9 @@ The full design is in [`design-plan.json`](design-plan.json). It covers the plan
 backlog and critique changes, and was produced by a judge panel: 3 proposals, 2 judges, a synthesis, a critic and a final revision.
 Where it conflicts with the **Decisions** below, the decisions win.
 
-The ADRs (ADR-0001 to ADR-0009) are drafts in `design-plan.json` under `adrs` until P0
-writes them up as separate docs.
+ADR-0001, ADR-0002 and ADR-0005 are accepted and live in [`adr/`](adr/README.md). The
+others are still drafts in `design-plan.json` under `adrs`. An ADR in `adr/` supersedes
+its draft.
 
 ## Shape
 
@@ -40,7 +41,7 @@ P1.5, `phase:2` for P2a and P2b, and `phase:3` for P3.
 
 | Question | Decision | Change vs. design |
 |---|---|---|
-| Key custody | **OS keychain via `@napi-rs/keyring` + offline recovery code** | Replaces DPAPI-only. Works on Windows, macOS and Linux. The ADR-0002 draft in `design-plan.json` still says DPAPI and must be rewritten to match when the ADR is written. |
+| Key custody | **OS keychain via `@napi-rs/keyring` + offline recovery code** | Replaces DPAPI-only. Works on Windows, macOS and Linux. [ADR-0002](adr/0002-key-custody-os-keychain-and-recovery-code.md) records this and supersedes the DPAPI draft in `design-plan.json`. |
 | Disk encryption | Not available on this PC (Windows Home, no Device Encryption) | Vault encryption doesn't depend on it. Traces outside the vault are **mitigated in-app**: short transcript retention in the workspace, auto-memory off, and a warning in `status`. |
 | Auto-file | **Yes, when confident.** Labelled AI-filed, one-step undo. Low confidence goes to the Inbox. | — |
 | Expansion | **Light by default; rich for `talk` and `decision` subjects** | — |
