@@ -10,7 +10,8 @@ Sources: [`design-plan.json`](../architecture/design-plan.json) (`plan.securityP
 `plan.risks`), [`roadmap.md`](../architecture/roadmap.md) (its Decisions table wins
 over the design plan) and [`SECURITY.md`](../../SECURITY.md).
 
-ADRs are cited as `ADR-000N`. They are not on `main` yet, so they are not linked.
+ADRs are cited as `ADR-000N`. Accepted ones are in [`../architecture/adr/`](../architecture/adr/README.md);
+the rest are still drafts in `design-plan.json`.
 
 ## 1. Scope and assumptions
 
@@ -104,6 +105,7 @@ at v1**. Mitigation IDs refer to section 5.
 | Repudiation | To be completed at v1. | |
 | Information disclosure | Plaintext copies in host traces (transcripts, memory, spill, Terminal panel, history). | M5 |
 | Information disclosure | Key held only in the keychain is read by other software. Same-user malware is out of scope. | M7 |
+| Information disclosure | The MCP server inherits the host's full environment, including Claude Code session tokens (S1, `ADR-0005`). Logging or echoing it leaks them. | Allowlist-only logging; never log, echo or forward the environment |
 | Denial of service | Key loss makes the vault unreadable. | M7 |
 | Denial of service | Other DoS causes (corruption, lock contention). | To be completed at v1 |
 | Elevation of privilege | Excessive agency: Claude bulk-edits or bulk-marks records. | M2 |
@@ -149,25 +151,25 @@ at v1**. Mitigation IDs refer to section 5.
 
 Details and the purge checklist: [`host-hygiene.md`](host-hygiene.md).
 
-## 7. Pending spike items
+## 7. Spike S1 items
 
-Spike S1 (hello plugin in the terminal and the Code tab) has not run. These items
-change the model and stay open until it does.
+Spike S1 (hello plugin in the terminal and the Code tab) ran on 2026-12-01. Full results
+are in [`ADR-0005`](../architecture/adr/0005-packaging-workspace-scoped-plugin.md).
 
 | Item | Why it matters | Status |
 |---|---|---|
-| Text-only result reaches the model | `M1` assumes framed text is the only channel. | **Pending S1** |
-| `requiresUserInteraction` prompts in the Code tab | `M2` relies on it for `decide_suggestion`. | **Pending S1** |
-| Read deny rule on the vault path matches | `M3` and `M5` assume it blocks Claude reading the vault. | **Pending S1** |
-| `defaultEnabled` false plus project `enabledPlugins` | `M3` assumes the plugin loads only in the workspace. | **Pending S1** |
-| Exact env the server receives, and whether the workspace lock variable reaches it | `M3` and the vault directory depend on it. | **Pending S1** |
-| Whether explicit allow rules suppress prompts | Decides which tools run without a prompt (`M2`). | **Pending S1** |
+| Text-only result reaches the model | `M1` assumes framed text is the only channel. | ✅ Confirmed. With both channels, only `structuredContent` is seen, so results stay text-only. |
+| `requiresUserInteraction` prompts in the Code tab | `M2` relies on it for `decide_suggestion`. | ✅ Prompts despite an allow rule, with no "don't ask again". |
+| Read deny rule on the vault path matches | `M3` and `M5` assume it blocks Claude reading the vault. | ✅ Denied Read and Grep despite `--allowedTools Read`. |
+| `defaultEnabled` false plus project `enabledPlugins` | `M3` assumes the plugin loads only in the workspace. | ✅ Loads only in the workspace, in the terminal and the Code tab. |
+| Exact env the server receives, and whether the workspace lock variable reaches it | `M3` and the vault directory depend on it. | ✅ `CLAUDE_PROJECT_DIR` and settings `env` reach the server. It also inherits the full host environment (new threat in §4.1). |
+| Whether explicit allow rules suppress prompts | Decides which tools run without a prompt (`M2`). | ✅ Yes, once the workspace folder is trusted. |
 
 ## 8. Revision policy
 
 | When | Action |
 |---|---|
 | P0 | This skeleton. |
-| P1a, first-real-data gate | Write v1. Fill every **To be completed at v1** row and resolve every **Pending S1** item. |
+| P1a, first-real-data gate | Write v1. Fill every **To be completed at v1** row. |
 | Every phase | Re-run the model and record changes. |
 | Before P2b | Full rewrite, plus a [`SECURITY.md`](../../SECURITY.md) revision. P2b is the first internet-facing phase. |
