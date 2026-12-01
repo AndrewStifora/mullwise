@@ -1,11 +1,21 @@
 // Spike S2 child: one keychain operation in its own process, the way the CLI (set)
-// and the MCP server (get) will use it. Never prints the secret, only its SHA-256.
-//   node probe.mjs <set|get|delete> <account>
-import { createHash, randomBytes } from 'node:crypto';
+// and the MCP server (get) will use it. The parent passes the throwaway secret on
+// stdin. The probe never prints or hashes it; `get` reports only whether the stored
+// value matches.
+//   node probe.mjs <set|get|delete> <account>   (secret on stdin for set and get)
+
+import { timingSafeEqual } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const [op, account] = process.argv.slice(2);
 const SERVICE = 'mullwise-spike-s2';
-const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+const expected = op === 'set' || op === 'get' ? readFileSync(0, 'utf8').trim() : '';
+
+const sameSecret = (a, b) => {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};
 
 const out = { op, pid: process.pid, envKeys: Object.keys(process.env).length };
 try {
@@ -16,13 +26,11 @@ try {
   const entry = new Entry(SERVICE, account);
   const t1 = performance.now();
   if (op === 'set') {
-    const secret = randomBytes(32).toString('base64');
-    entry.setPassword(secret);
-    out.secretSha = sha(secret);
+    entry.setPassword(expected);
   } else if (op === 'get') {
-    const secret = entry.getPassword();
-    out.found = secret != null;
-    if (secret != null) out.secretSha = sha(secret);
+    const stored = entry.getPassword();
+    out.found = stored != null;
+    out.matches = stored != null && sameSecret(stored, expected);
   } else if (op === 'delete') {
     out.deleted = entry.deletePassword();
   } else {

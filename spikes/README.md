@@ -20,7 +20,7 @@ S2 and S3 also run on every PR as regression checks (`tests/spikes/`).
   - with `--enablement`, a local marketplace plus a project-scope install
 
   All of these are removed at the end, including each temp workspace's `~/.claude/projects` session folder. Raw
-  results go to `%TEMP%\rto-spike-s1-results.json` and are **never committed**: they contain environment variable
+  results go to a private `%TEMP%\rto-spike-s1-results-*` folder and are **never committed**: they contain environment variable
   names from the machine.
 - **S2** writes one credential (`mullwise-spike-s2`, random account) and always deletes it.
 - **S3** uses a temp directory only.

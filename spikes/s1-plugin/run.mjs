@@ -6,7 +6,7 @@
 // Judged from Claude Code's structured stream-json events (init tool list, tool_use,
 // tool_result, permission_denials) plus the probe server's own records, not from model
 // prose. Temp workspaces, their ~/.claude/projects session data, and the canary file are
-// removed at the end. Raw results stay in %TEMP%/rto-spike-s1-results.json (never committed:
+// removed at the end. Raw results stay in a private %TEMP%/rto-spike-s1-results-XXXXXX dir (never committed:
 // they include env variable names from this machine).
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -32,7 +32,7 @@ const only = values.only ? new Set(values.only.split(',')) : null;
 
 const pluginDir = fileURLToPath(new URL('./market/rto-spike', import.meta.url));
 const marketDir = fileURLToPath(new URL('./market', import.meta.url));
-const recordsDir = join(tmpdir(), 'rto-spike-s1');
+const RECORD_PREFIX = 'rto-spike-s1-rec-';
 const TOOL = (t) => `mcp__plugin_rto-spike_hello__${t}`;
 const workspaces = [];
 
@@ -46,11 +46,16 @@ function workspace(name, settings) {
   return dir;
 }
 
+function recordDirs() {
+  return readdirSync(tmpdir())
+    .filter((d) => d.startsWith(RECORD_PREFIX))
+    .map((d) => join(tmpdir(), d));
+}
+
 function records(since) {
-  if (!existsSync(recordsDir)) return [];
-  return readdirSync(recordsDir)
-    .map((f) => join(recordsDir, f))
-    .filter((f) => statSync(f).mtimeMs >= since)
+  return recordDirs()
+    .map((d) => join(d, 'record.json'))
+    .filter((f) => existsSync(f) && statSync(f).mtimeMs >= since)
     .map((f) => JSON.parse(readFileSync(f, 'utf8')));
 }
 
@@ -194,7 +199,7 @@ mkdirSync(rtoDir, { recursive: true });
 writeFileSync(join(rtoDir, 'spike-canary.txt'), `${canary}\n`);
 
 const results = {};
-const outFile = join(tmpdir(), 'rto-spike-s1-results.json');
+const outFile = join(mkdtempSync(join(tmpdir(), 'rto-spike-s1-results-')), 'results.json');
 try {
   for (const [name, run] of Object.entries(scenarios)) {
     if (only && !only.has(name)) continue;
@@ -220,6 +225,7 @@ try {
 `);
     }
   };
+  for (const dir of recordDirs()) tidy(dir);
   for (const dir of workspaces) {
     tidy(dir);
     tidy(join(homedir(), '.claude', 'projects', dir.replace(/[^A-Za-z0-9]/g, '-')));

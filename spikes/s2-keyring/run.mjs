@@ -7,13 +7,15 @@
 // Writes one throwaway credential (service "mullwise-spike-s2", random account),
 // reads it back from other processes, deletes it, and verifies it's gone.
 import { spawnSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const probe = fileURLToPath(new URL('probe.mjs', import.meta.url));
 const account = `probe-${randomUUID()}`;
 const json = process.argv.includes('--json');
+// Throwaway test secret, generated here and handed to each probe on stdin.
+const secret = randomBytes(32).toString('base64');
 
 const nodeDir = dirname(process.execPath);
 const envs = {
@@ -37,7 +39,11 @@ const envs = {
 
 function call(op, envName) {
   const env = Object.fromEntries(Object.entries(envs[envName]).filter(([, v]) => v !== undefined));
-  const r = spawnSync(process.execPath, [probe, op, account], { env, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [probe, op, account], {
+    env,
+    encoding: 'utf8',
+    input: op === 'delete' ? '' : secret,
+  });
   const line = (r.stdout ?? '').trim().split('\n').pop();
   try {
     return { env: envName, ...JSON.parse(line) };
@@ -57,16 +63,15 @@ try {
 }
 steps.push(call('get', 'full')); // must be gone
 
-const written = steps[0].secretSha;
 const report = {
   platform: `${process.platform}-${process.arch}`,
   node: process.version,
   steps,
   checks: {
     setWorks: steps[0].ok === true,
-    readBackFromNewProcess: steps[1].ok && steps[1].secretSha === written,
-    readFromStrippedEnv: steps[2].ok && steps[2].secretSha === written,
-    readFromEmptyEnv: steps[3].ok && steps[3].secretSha === written,
+    readBackFromNewProcess: steps[1].ok && steps[1].matches === true,
+    readFromStrippedEnv: steps[2].ok && steps[2].matches === true,
+    readFromEmptyEnv: steps[3].ok && steps[3].matches === true,
     deleteWorks: steps[4].ok === true,
     goneAfterDelete: steps[5].ok === true && steps[5].found === false,
   },

@@ -1,10 +1,10 @@
 // Spike S1 probe server: a zero-dependency MCP stdio server, so it still starts after
 // Claude Code copies the plugin into its cache. It records what the host gives it
 // (runtime, cwd, env variable NAMES, protocol messages) to
-// %TEMP%/rto-spike-s1/<pid>.json and exposes probe tools.
+// a private %TEMP%/rto-spike-s1-rec-XXXXXX/record.json and exposes probe tools.
 // Env VALUES are never recorded, except a short allowlist of non-secret variables.
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -18,8 +18,8 @@ const SAFE_VALUES = [
   'CLAUDE_PLUGIN_DATA',
   'SystemRoot',
 ];
-const outDir = join(tmpdir(), 'rto-spike-s1');
-mkdirSync(outDir, { recursive: true });
+// A private, unpredictable directory per server process (no shared temp path).
+const outDir = mkdtempSync(join(tmpdir(), 'rto-spike-s1-rec-'));
 
 const record = {
   server: 'hello',
@@ -34,8 +34,7 @@ const record = {
   envValues: Object.fromEntries(SAFE_VALUES.map((k) => [k, process.env[k] ?? null])),
   messages: [],
 };
-const save = () =>
-  writeFileSync(join(outDir, `${process.pid}.json`), JSON.stringify(record, null, 2));
+const save = () => writeFileSync(join(outDir, 'record.json'), JSON.stringify(record, null, 2));
 save();
 
 const text = (t) => ({ content: [{ type: 'text', text: t }] });
