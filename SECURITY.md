@@ -20,9 +20,8 @@ latest commit on `main` receives fixes.
 ## Data-handling commitments
 
 These are the design commitments for v1. Each enforcement lands with the code it
-covers. The threat model (`docs/security/threat-model.md`) is a P0 deliverable that
-hasn't been written yet. Until it exists, the draft security plan is `plan.securityPlan`
-in [`docs/architecture/design-plan.json`](docs/architecture/design-plan.json).
+covers. The threats behind them are in the
+[threat model](docs/security/threat-model.md).
 
 | Commitment | How it is enforced |
 |---|---|
