@@ -1,6 +1,6 @@
 # ADR-0010: Identifier map
 
-- **Status:** Proposed. It needs the maintainer's decision on the three open points below.
+- **Status:** Proposed. The server name and frame tags were decided on 2026-12-11. The CLI command is still open.
 - **Date:** 2026-12-11
 - **Evidence:** The naming decision in [`../../product/naming.md`](../../product/naming.md); finding ARCH-01 in the
   [2026-12-11 review](../../review/2026-12-11/review.md); issue #63.
@@ -29,13 +29,13 @@ as the codename, and in the Phase 0 lab and spike folders, which are never shipp
 | Vault folder | `~/AppData/Local/rto` | `~/AppData/Local/mullwise`, and the platform equivalent elsewhere | Storage | High. It is in deny rules, backups and the runbook |
 | Vault file | `rto.db` | `vault.db` | Storage | High |
 | Plugin name | `rto` | `mullwise` | Public, wire | High. It sets the tool prefix |
-| MCP server name | `rto` | `mullwise` | Wire | High. Part of the tool prefix |
-| Tool prefix | `mcp__plugin_rto_rto__` | `mcp__plugin_mullwise_mullwise__` | Wire | High. Follows from the two rows above |
+| MCP server name | `rto` | `mwvault` | Wire | High. Part of the tool prefix |
+| Tool prefix | `mcp__plugin_rto_rto__` | `mcp__plugin_mullwise_mwvault__` | Wire | High. Follows from the two rows above |
 | Marketplace reference | `rto@<market>` | `mullwise@<market>` | Public | Medium |
 | Skill handle | not written down | `/mullwise` | Public | Medium |
-| Data frame tags | `<rto:data>` | `<mullwise:data>` | Wire | High. In the skill, contract tests and evals |
-| Refs object | `rto-refs` | `mullwise-refs` | Wire | High |
-| CLI command | `rto` | `mullwise` | Public | Medium. It is in every runbook |
+| Data frame tags | `<rto:data>` | `<mw:data>` | Wire | High. In the skill, contract tests and evals |
+| Refs object | `rto-refs` | `mw-refs` | Wire | High |
+| CLI command | `rto` | Open. See below | Public | Medium. It is in every runbook |
 | Package scope | `@rto/*` | `@mullwise/*` | Public if published | Low while private |
 | Workspace signal variable | `RTO_WORKSPACE` | `MULLWISE_WORKSPACE` | Internal | Low |
 | Other environment variables | not yet named | `MULLWISE_` prefix | Internal | Low |
@@ -46,17 +46,29 @@ as the codename, and in the Phase 0 lab and spike folders, which are never shipp
 
 The file names of backups and exports are set in ADR-0012 and follow the same rule.
 
-### Open points
+### Decided on 2026-12-11
 
-Each has a recommended value in the table. The alternatives are real choices, not errors.
+- **MCP server name: `mwvault`.** The tool prefix is `mcp__plugin_mullwise_mwvault__`.
+- **Frame tags: `mw`.** Results are wrapped in `<mw:data>…</mw:data>`, followed by one `mw-refs` object. The short
+  form costs less context on every tool call. These are not commands, so the clash below does not affect them.
 
-1. **CLI command: `mullwise` or a shorter word.** `mullwise` matches the brand and needs no explanation. It is eight
-   letters to type for commands that are run rarely. A user can add a shell alias.
-2. **MCP server name: `mullwise` or `vault`.** `mullwise` follows the naming decision but repeats in the tool prefix.
-   `vault` gives `mcp__plugin_mullwise_vault__` and says what the server guards.
-3. **Frame tags: `mullwise` or `mw`.** The tags appear in every tool result. `mw:data` costs a little less context on
-   each call. `mullwise:data` is unmistakable in a transcript.
+The rule above therefore has one stated exception: `mw` is the short form of `mullwise` for wire names.
 
+### Open point: the CLI command
+
+The maintainer chose `mw`, on the condition that it is not already a command for something else. It is:
+
+- Wikimedia's MediaWiki developer CLI installs a command named `mw` ([mediawiki.org/wiki/CLI](https://www.mediawiki.org/wiki/CLI)).
+- An unrelated npm package named `mw` exists. It is a middleware library and installs no command.
+
+No `mw` command exists on the maintainer's machine today. The clash matters only for a user who also has the
+MediaWiki tool, but a silent clash on `PATH` is a poor failure for a tool that guards a vault.
+
+| Candidate | For | Against |
+|---|---|---|
+| `mullwise` | The brand. No known clash. A user can alias it | Eight letters |
+| `mwise` | Short. No command or npm package of that name was found | Checked on one machine and on npm only |
+| `mw` | Shortest. Matches the frame tags | Clashes with the MediaWiki CLI |
 ## Consequences
 
 - The codename never reaches a user, a stored record or a published package.
