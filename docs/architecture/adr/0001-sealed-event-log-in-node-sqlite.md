@@ -52,7 +52,7 @@ tracks it.
 ## Consequences
 
 - ACID multi-process writes and no native database module.
-- **Node ≥ 24.15** is required (`engines`, `.node-version` 24.21.0). Node 26 is added to CI once it's LTS (2026-10-28).
+- **Node ≥ 24.15** is required (`engines`, `.node-version` 24.21.0). Node 26 was due to join CI at its LTS date (2026-10-28). As of 2026-12-11 that is still open.
 - Every writer must treat an epoch change as "reload before append". This is a unit and model-based test
   target in #13.
 - Metadata is visible on disk: row counts, sizes and timing. Content and structure are sealed (ADR-0002).

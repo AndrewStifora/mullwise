@@ -14,22 +14,21 @@ ADRs are in [`../architecture/adr/`](../architecture/adr/README.md).
 
 ## Residuals
 
-**Pending S1** means the mitigation depends on spike S1 (deny rules and the
-workspace trust dialog). Until S1 settles, treat the row as unmitigated. Rows not
-marked pending are descriptions of behaviour, not verified guarantees: the
-first-real-data gate re-checks them with a canary scan.
+Spike S1 ran on 2026-12-01 ([ADR-0005](../architecture/adr/0005-packaging-workspace-scoped-plugin.md)). It verified
+the Read deny on the vault folder and the plugin's workspace isolation. It did not test the rows below. No row is a
+verified guarantee: the first-real-data gate re-checks them with a canary scan.
 
 | What leaks | Where | In-app mitigation | User action | Status |
 |---|---|---|---|---|
-| Claude Code transcripts | `%USERPROFILE%\.claude\projects\<RTO workspace>\` | Short transcript retention set in the workspace settings; thoughts are sent as tool I/O, so they appear here | Delete old transcripts (see Cleaning up) | **Pending S1** |
-| Desktop sessions, kept at any age | Claude Desktop's local session store (exact path to be confirmed) | None known. The `desktopSessionCleanupPeriodDays` value is an open question in the roadmap | Delete sessions in Desktop; do not rely on age-based cleanup | Open: value undecided |
+| Claude Code transcripts | `%USERPROFILE%\.claude\projects\<RTO workspace>\` | Short transcript retention set in the workspace settings; thoughts are sent as tool I/O, so they appear here | Delete old transcripts (see Cleaning up) | Not verified yet (first-real-data gate) |
+| Desktop sessions, kept at any age | Claude Desktop's local session store (exact path to be confirmed) | Set `desktopSessionCleanupPeriodDays: 30` (roadmap, 2026-12-01) | Delete sessions in Desktop; do not rely on age-based cleanup alone | Decided: 30 days. A user setting, not verified yet |
 | Scheduled-run sessions | Same stores as above | The scheduled digest is counts-only, so these sessions hold counts, not thought text | Delete them with the other sessions | Mitigated by design (P1b) |
-| Auto memory | `%USERPROFILE%\.claude\projects\<RTO workspace>\memory\` | Workspace turns auto memory off | Check the folder is empty; the canary scan also covers it | **Pending S1** |
-| Tool-results spill files | `%USERPROFILE%\.claude\projects\<RTO workspace>\` (tool-results) | Pagination keeps results small; the canary scan covers this folder | Delete the folder contents when done | **Pending S1** |
-| Desktop Terminal panel (Claude can read it) | The panel's scrollback | The workspace denies Bash, PowerShell and `mcp__terminal`. `rto` secrets use the alternate screen with echo off | Run all admin work in an external Windows Terminal, never in the Desktop panel | **Pending S1** |
+| Auto memory | `%USERPROFILE%\.claude\projects\<RTO workspace>\memory\` | Workspace turns auto memory off | Check the folder is empty; the canary scan also covers it | Not verified yet (first-real-data gate) |
+| Tool-results spill files | `%USERPROFILE%\.claude\projects\<RTO workspace>\` (tool-results) | Pagination keeps results small; the canary scan covers this folder | Delete the folder contents when done | Not verified yet (first-real-data gate) |
+| Desktop Terminal panel (Claude can read it) | The panel's scrollback | The workspace denies Bash, PowerShell and `mcp__terminal`. `rto` secrets use the alternate screen with echo off | Run all admin work in an external Windows Terminal, never in the Desktop panel | Not verified yet (first-real-data gate) |
 | PSReadLine history | `(Get-PSReadLineOption).HistorySavePath` | None. `rto` keeps secrets off the command line, but typed or pasted text can still be saved | Install the handler below, then scrub existing history | Documented here; untested on Windows |
 | Remote Control transcripts | Transcripts of the session on this PC, plus whatever the remote client keeps | Runbook planned for P1.5 | Leave Remote Control off until the runbook exists | Open (P1.5) |
-| Anthropic retention | Anthropic's servers. Tool input and output are visible to Anthropic | Only slices of the vault are sent | Check your training opt-out and retention setting (roadmap open item 9) | Open: setting undecided |
+| Anthropic retention | Anthropic's servers. Tool input and output are visible to Anthropic | Only slices of the vault are sent | Check your training opt-out and retention under Settings → Privacy on claude.ai. It cannot be set from here | User setting |
 | OneDrive sync | Any synced folder, including Documents and Desktop | The vault lives outside OneDrive and outside git | Do not put exports, backups or plaintext files in a synced folder | By design |
 
 No longer applies: the draft's residual for the DEK passing through PowerShell

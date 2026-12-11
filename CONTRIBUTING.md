@@ -94,7 +94,6 @@ Advisory, not required:
 Scheduled, not blocking, and added in later phases:
 - nightly property, fuzz and performance runs
 - mutation testing (Stryker)
-- skill evals with Claude
 - OpenSSF Scorecard
 
 Merge with **squash**. The branch is deleted automatically.
