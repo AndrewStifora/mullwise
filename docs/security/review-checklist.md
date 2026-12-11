@@ -34,7 +34,7 @@ that apply. Write "N/A" and a reason for the rest.
 ## 3. MCP tool definitions
 
 - [ ] Tool descriptions are static strings, with no stored text interpolated
-- [ ] Results that carry stored text are wrapped as `<rto:data>` data
+- [ ] Results that carry stored text are wrapped as `<mw:data>` data
 - [ ] No tool acts on instructions found inside stored text
 - [ ] The contract snapshot is updated and the diff is reviewed
 

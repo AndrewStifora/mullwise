@@ -8,7 +8,7 @@
 
 Several processes write the same vault:
 - the MCP server in each Claude session
-- the `rto` CLI (init, add, backup, recover)
+- the `mwise` CLI (init, add, backup, recover)
 - later, maintenance runs (restore, rekey, forget) that may happen while servers are live
 
 The store must never lose, duplicate or reorder an append. Maintenance must be visible to
@@ -17,7 +17,7 @@ native database module.
 
 ## Decision
 
-- **Records.** Every event is one BLOB row, sealed with AES-256-GCM per record (ADR-0002), in `<vaultDir>\vault\rto.db`.
+- **Records.** Every event is one BLOB row, sealed with AES-256-GCM per record (ADR-0002), in `<vaultDir>\vault\vault.db`.
 - **Settings:** `journal_mode=WAL`, `busy_timeout=5000`, `secure_delete=ON`, `temp_store=MEMORY`.
 - **Appends.** Each append runs in `BEGIN IMMEDIATE`, re-reads the `epoch` token and the tail `seq`, then inserts `seq+1`.
   A changed epoch means a maintenance run happened, so the writer reloads its state before appending.

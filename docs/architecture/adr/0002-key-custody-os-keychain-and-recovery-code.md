@@ -65,7 +65,7 @@ Each step runs in a **fresh process**, the way the CLI writes and the server rea
   binary. The plugin must ship `@napi-rs/keyring` and its platform package next to the bundle. ADR-0005 records how
   plugin installs are laid out.
 - Loading adds about 10 ms to startup. Operations take 1–13 ms.
-- Losing the keychain entry, for example on a new machine, means recovering with the code: `rto recover`.
+- Losing the keychain entry, for example on a new machine, means recovering with the code: `mwise recover`.
 
 ## Fallback
 

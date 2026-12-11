@@ -46,7 +46,7 @@ the rest are still drafts in `design-plan.json`.
 | User | Trusted. Holds the recovery code. Does admin work in an external terminal. |
 | Claude / the LLM | Semi-trusted. Makes judgements, can be steered by text it reads. Never trusted with admin actions. |
 | stdio MCP server | Trusted code. Validates, frames output as data and enforces guards. |
-| `rto` CLI | Trusted code. Human-only admin work (init, backup, verify, recover), gated on a TTY. |
+| `mwise` CLI | Trusted code. Human-only admin work (init, backup, verify, recover), gated on a TTY. |
 | OS keychain | Trusted to hold the keychain key for the current user. |
 | Claude Code host files | Untrusted store of plaintext copies. Written by the host, not by Mullwise. |
 | Other MCP servers and connectors | Untrusted. They may be active in the same session. |
@@ -63,7 +63,7 @@ flowchart LR
   Anthropic[(Anthropic)]
   subgraph Local["Mullwise, local only"]
     MCP[stdio MCP server]
-    CLI[rto CLI]
+    CLI[mwise CLI]
     Vault[(Encrypted vault)]
   end
   KC[(OS keychain)]
@@ -127,7 +127,7 @@ at v1**. Mitigation IDs refer to section 5.
 
 | ID | Mitigation | Owner |
 |---|---|---|
-| M1 | Prompt injection: text-only framed results (`<rto:data>`), sanitizer, possible-instructions flag, URLs as code spans, static tool descriptions, red team. | `ADR-0003` |
+| M1 | Prompt injection: text-only framed results (`<mw:data>`), sanitizer, possible-instructions flag, URLs as code spans, static tool descriptions, red team. | `ADR-0003` |
 | M2 | Excessive agency: permission tiers (allow, ask, `requiresUserInteraction`), budgets, the mark cap, the edit anti-bulk guard, undo. | `ADR-0004` |
 | M3 | Workspace isolation: plugin `defaultEnabled` false, project-scope install, workspace lock on `CLAUDE_PROJECT_DIR`, `deniedMcpServers`, permission denies, auto and bypass modes off. | `ADR-0005`, `ADR-0009` |
 | M4 | Epoch and key-ID re-check on every append, transactional restore, epoch-checked maintenance. | `ADR-0001` |

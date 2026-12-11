@@ -17,10 +17,10 @@ folder.
 |---|---|
 | **Skill** | The organizing method: parse `subject: detail`, file, link, expand, recall. Claude makes every judgement on your subscription. |
 | **stdio MCP server** | Deterministic storage, retrieval, validation, provenance and rendering. It makes no network calls and holds no API key. |
-| **`rto` CLI** | Admin work only a human should do: init, backup, verify, recover. |
+| **`mwise` CLI** | Admin work only a human should do: init, backup, verify, recover. |
 | **Encrypted vault** | A sealed event log in `node:sqlite`. Each record is AES-256-GCM with AAD and padding. |
 
-Tool results are framed as data (`<rto:data>`) to resist prompt injection stored in notes.
+Tool results are framed as data (`<mw:data>`) to resist prompt injection stored in notes.
 
 ## Phases
 
@@ -57,7 +57,7 @@ The questions deferred on 2026-09-26, all answered:
 
 | Question | Decision | Lands in |
 |---|---|---|
-| Backups | **Encrypted backup to a local folder you choose** (e.g. an external drive). The digest reminds you **weekly**. | P1a (`rto backup`), P1b (reminder) |
+| Backups | **Encrypted backup to a local folder you choose** (e.g. an external drive). The digest reminds you **weekly**. | P1a (`mwise backup`), P1b (reminder) |
 | Digest | **Mondays 08:00.** A subject is **stale** after **7 days** with open items and no activity. | P1b |
 | Languages | **English only.** Search and subject matching are tuned for English. | P1b |
 | npm updates | **Renovate**, with grouped weekly PRs that respect the 3-day release age. Verify its pnpm 11 support first. Dependabot stays for Actions and security alerts. | Chore issue |

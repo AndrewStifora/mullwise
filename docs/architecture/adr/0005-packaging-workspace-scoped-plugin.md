@@ -14,14 +14,14 @@ The server must also refuse to serve anywhere else, as a second line of defence.
 
 ## Decision
 
-1. **Plugin `rto`, `defaultEnabled: false`.** It's installed **and enabled** at project scope from the workspace:
-   - `claude plugin install rto@<market> --scope project` writes `enabledPlugins: { "rto@<market>": false }`
-   - `claude plugin enable rto@<market> --scope project` flips it to `true`
+1. **Plugin `mullwise`, `defaultEnabled: false`.** It's installed **and enabled** at project scope from the workspace:
+   - `claude plugin install mullwise@<market> --scope project` writes `enabledPlugins: { "mullwise@<market>": false }`
+   - `claude plugin enable mullwise@<market> --scope project` flips it to `true`
 
    Both are verified.
 2. **Server-side workspace lock.** The server starts **locked** unless `CLAUDE_PROJECT_DIR` equals the configured workspace
-   path (`userConfig.workspaceDir`, default `C:\Users\<you>\RTO`). Every server process received
-   `CLAUDE_PROJECT_DIR` in S1. The workspace's `settings.json` also sets `env.RTO_WORKSPACE=1`, which S1 showed does reach
+   path (`userConfig.workspaceDir`, default `C:\Users\<you>\Mullwise`). Every server process received
+   `CLAUDE_PROJECT_DIR` in S1. The workspace's `settings.json` also sets `env.MULLWISE_WORKSPACE=1`, which S1 showed does reach
    the server. That's a second signal, not the lock.
 3. **The workspace trust dialog must be accepted once.** Project `permissions.allow` rules aren't applied in a folder
    that was never trusted.
@@ -30,6 +30,9 @@ The server must also refuse to serve anywhere else, as a second line of defence.
 5. **Desktop Chat (P1.5)** gets exactly one server per session, decided by its own spike.
 
 ## S1 findings (empirical, 2026-12-01)
+
+S1 ran before [ADR-0010](0010-identifier-map.md) fixed the names. The rows below keep the names the spike used
+(`rto-spike`, `RTO_WORKSPACE`, `~/AppData/Local/rto`). The decision above uses the ADR-0010 names.
 
 | # | Question | Result |
 |---|---|---|
@@ -69,5 +72,5 @@ The server must also refuse to serve anywhere else, as a second line of defence.
 
 - **If the Code tab doesn't honour project `enabledPlugins`:** install at user scope disabled, and enable it only in
   the workspace's `.claude/settings.local.json`.
-- **If `CLAUDE_PROJECT_DIR` isn't reliable in the Code tab:** fall back to the settings `env` `RTO_WORKSPACE=1`, which S1
+- **If `CLAUDE_PROJECT_DIR` isn't reliable in the Code tab:** fall back to the settings `env` `MULLWISE_WORKSPACE=1`, which S1
   showed reaches the server.
