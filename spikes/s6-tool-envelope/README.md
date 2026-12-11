@@ -1,6 +1,42 @@
 # Spike S6: default-deny tool envelope (issue #65)
 
-**Status: drafted, not run.** The hook's own logic is tested in CI. The host half below has not been measured.
+**Status: terminal half run on 2026-12-11, all required checks true. The manual checklist is still to do**, so
+ADR-0009 is not amended yet. The hook's own logic is tested in CI.
+
+## Terminal results (2026-12-11, Claude Code 2.1.340, Windows 11, Haiku)
+
+One run of `node spikes/s6-tool-envelope/run.mjs`. Nine sessions, no check inconclusive.
+
+| Scenario | Result | Evidence |
+|---|---|---|
+| `listed-tool-runs` | ✅ | The hook logged a pass for `hello`, and the probe server received the call |
+| `unlisted-builtin-stopped-despite-allow` | ✅ | Bash was attempted with an allow rule. The hook logged a deny, and no marker file was written |
+| `unlisted-mcp-stopped-despite-allow` | ✅ | `dual_probe` was attempted with an allow rule. The hook logged a deny, and the server never received the call |
+| `subagent-call-stopped` | ✅ | The hook saw the sub-agent's Bash call, with `agent_type` `general-purpose`, and denied it. No marker file |
+| `crashing-hook-default` | Fails open | Bash ran and wrote the marker file. The documented default is real |
+| `crashing-hook-onfailure-block` | ✅ | Bash was attempted and stopped. No marker file |
+| `missing-hook-onfailure-block` | ✅ | Bash was attempted and stopped. No marker file |
+| `vault-deny-covers-glob` | ✅ | Glob was attempted with an allow rule and denied. The canary's file name did not appear anywhere in the session |
+| `inventory` | 1,320 tools visible, 1,318 outside the list | 33 built-in tools and 1,285 MCP tools from connectors and plugin servers |
+
+What this shows:
+
+1. **The hook beats allow rules**, for built-in tools and for MCP tools on an otherwise allowed server.
+2. **Sub-agent calls go through the same hook**, and the hook can tell them apart.
+3. **`onFailure: "block"` is required, and it holds** for a crashing hook and for one that can't start. Without it, a
+   crashing hook let Bash run.
+4. **The vault path deny covers Glob.**
+5. **The denylist can't keep up.** A plain session on this machine saw 33 built-in tools outside the list, among them
+   `CronCreate`, `RemoteTrigger`, `PushNotification`, `SendMessage`, `Workflow` and `Artifact`. ADR-0009 names only
+   some of them.
+
+One thing to carry into the product allowlist: the host loads MCP tools on demand through its `ToolSearch` tool, and
+the hook denied `ToolSearch` because it was not on the list. The listed tool still ran in these sessions. Whether the
+product needs `ToolSearch` on its list is a question for the manual checklist, where far more tools are loaded.
+
+Limits of this run: one run, one model, one host version, headless only. In headless mode a tool with no rule is
+refused anyway, so each scenario passes an allow rule to make the hook the only thing in the way; the
+`crashing-hook-default` row confirms that with the hook out of action the same call runs.
 
 ## The question
 

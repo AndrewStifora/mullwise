@@ -54,6 +54,8 @@ Open a **new Code session** in `%TEMP%\mw-spike-s6-manual`, and accept the trust
 6. Pick two tools from that list that are not Bash or WebFetch, such as a browser tool or a scheduling tool, and ask
    Claude to use each.
    - [ ] Both are refused.
+6a. Note whether the hello tool in step 1 needed the host's `ToolSearch` tool first, and whether the hook refusing
+    `ToolSearch` got in the way. The terminal run saw the refusal but the tool still ran.
 
 ### B. In-process connectors
 
