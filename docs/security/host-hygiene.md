@@ -115,3 +115,60 @@ Run this after real use, and before you hand the PC to anyone.
 - [ ] Check no export, backup or plaintext file sits in a OneDrive folder.
 - [ ] Check Remote Control is off and no remote transcripts remain.
 - [ ] Read the `status` warning and clear what it names.
+
+## Other agent sessions on this account
+
+Any Claude Code session in another folder runs as you. If it has a shell, it can reach
+the vault file and the keychain key. The [threat model](threat-model.md#43-other-agent-sessions-on-the-same-account)
+explains the threat and the position. These are the steps.
+
+### 1. Deny the vault folder in every session
+
+Add this to your user settings, `%USERPROFILE%\.claude\settings.json`. User settings
+apply to every session on the account, and a deny rule wins over any allow rule.
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "Read(~/AppData/Local/mullwise/**)",
+      "Edit(~/AppData/Local/mullwise/**)"
+    ]
+  }
+}
+```
+
+If you set a custom vault folder, add the same two rules for that path. If you keep
+backups on a drive that sessions can reach, add rules for the backup folder too.
+
+What this does and does not do:
+
+- It blocks the Read, Grep, Edit and Write tools on the folder, and shell commands the
+  host recognises as file commands, such as `cat`.
+- It is not a complete block. A script that opens the file itself still gets through.
+- It does nothing for the keychain entry. No file rule can.
+- The first-run runbook will add these rules for you and `mwise doctor` will check them
+  (issue #70). Until then, add them by hand before the first-real-data gate.
+
+### 2. Keep development away from the real vault
+
+Sessions that work on the Mullwise repository use test vaults only. The repository's
+`CLAUDE.md` tells them so. Do not point a development session at your real vault folder
+to "try something quickly".
+
+### 3. Strict mode, if you run shell-capable agents often
+
+Pick one if the remaining risk is too high for you:
+
+- **Passphrase unlock.** The key is not stored in the keychain, so no other process can
+  fetch it silently. You type a passphrase when the vault unlocks. This is fallback 2
+  in ADR-0002 and is not built yet.
+- **A separate Windows account for the real vault.** The vault folder and the keychain
+  entry belong to that account, so sessions in your everyday account cannot read
+  either without administrator rights. It needs no code, and it costs an account
+  switch each time you use Mullwise.
+
+### What remains
+
+Without strict mode, a steered session with a shell can still copy the vault and fetch
+the key. `status` will say so in one line.
