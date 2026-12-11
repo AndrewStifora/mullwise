@@ -20,13 +20,13 @@ verified guarantee: the first-real-data gate re-checks them with a canary scan.
 
 | What leaks | Where | In-app mitigation | User action | Status |
 |---|---|---|---|---|
-| Claude Code transcripts | `%USERPROFILE%\.claude\projects\<RTO workspace>\` | Short transcript retention set in the workspace settings; thoughts are sent as tool I/O, so they appear here | Delete old transcripts (see Cleaning up) | Not verified yet (first-real-data gate) |
+| Claude Code transcripts | `%USERPROFILE%\.claude\projects\<Mullwise workspace>\` | Short transcript retention set in the workspace settings; thoughts are sent as tool I/O, so they appear here | Delete old transcripts (see Cleaning up) | Not verified yet (first-real-data gate) |
 | Desktop sessions, kept at any age | Claude Desktop's local session store (exact path to be confirmed) | Set `desktopSessionCleanupPeriodDays: 30` (roadmap, 2026-12-01) | Delete sessions in Desktop; do not rely on age-based cleanup alone | Decided: 30 days. A user setting, not verified yet |
 | Scheduled-run sessions | Same stores as above | The scheduled digest is counts-only, so these sessions hold counts, not thought text | Delete them with the other sessions | Mitigated by design (P1b) |
-| Auto memory | `%USERPROFILE%\.claude\projects\<RTO workspace>\memory\` | Workspace turns auto memory off | Check the folder is empty; the canary scan also covers it | Not verified yet (first-real-data gate) |
-| Tool-results spill files | `%USERPROFILE%\.claude\projects\<RTO workspace>\` (tool-results) | Pagination keeps results small; the canary scan covers this folder | Delete the folder contents when done | Not verified yet (first-real-data gate) |
-| Desktop Terminal panel (Claude can read it) | The panel's scrollback | The workspace denies Bash, PowerShell and `mcp__terminal`. `rto` secrets use the alternate screen with echo off | Run all admin work in an external Windows Terminal, never in the Desktop panel | Not verified yet (first-real-data gate) |
-| PSReadLine history | `(Get-PSReadLineOption).HistorySavePath` | None. `rto` keeps secrets off the command line, but typed or pasted text can still be saved | Install the handler below, then scrub existing history | Documented here; untested on Windows |
+| Auto memory | `%USERPROFILE%\.claude\projects\<Mullwise workspace>\memory\` | Workspace turns auto memory off | Check the folder is empty; the canary scan also covers it | Not verified yet (first-real-data gate) |
+| Tool-results spill files | `%USERPROFILE%\.claude\projects\<Mullwise workspace>\` (tool-results) | Pagination keeps results small; the canary scan covers this folder | Delete the folder contents when done | Not verified yet (first-real-data gate) |
+| Desktop Terminal panel (Claude can read it) | The panel's scrollback | The workspace denies Bash, PowerShell and `mcp__terminal`. `mwise` secrets use the alternate screen with echo off | Run all admin work in an external Windows Terminal, never in the Desktop panel | Not verified yet (first-real-data gate) |
+| PSReadLine history | `(Get-PSReadLineOption).HistorySavePath` | None. `mwise` keeps secrets off the command line, but typed or pasted text can still be saved | Install the handler below, then scrub existing history | Documented here; untested on Windows |
 | Remote Control transcripts | Transcripts of the session on this PC, plus whatever the remote client keeps | Runbook planned for P1.5 | Leave Remote Control off until the runbook exists | Open (P1.5) |
 | Anthropic retention | Anthropic's servers. Tool input and output are visible to Anthropic | Only slices of the vault are sent | Check your training opt-out and retention under Settings → Privacy on claude.ai. It cannot be set from here | User setting |
 | OneDrive sync | Any synced folder, including Documents and Desktop | The vault lives outside OneDrive and outside git | Do not put exports, backups or plaintext files in a synced folder | By design |
@@ -38,7 +38,7 @@ stdout is gone, because key custody moved to the OS keychain (ADR-0002, amended)
 
 ### Why
 
-The `rto` CLI keeps secrets off the command line: it uses the alternate screen
+The `mwise` CLI keeps secrets off the command line: it uses the alternate screen
 and turns echo off. A mistyped recovery code or a pasted thought can still end
 up in your shell if you type it at the prompt by mistake. PSReadLine then saves
 that line to the file at `(Get-PSReadLineOption).HistorySavePath`.
@@ -56,7 +56,7 @@ $mullwiseWorkspace = Join-Path $env:USERPROFILE 'mullwise-workspace'   # change 
 
 Set-PSReadLineOption -AddToHistoryHandler {
     param([string]$line)
-    if ($line -match '^\s*rto(\s|$)') { return $false }
+    if ($line -match '^\s*mwise(\s|$)') { return $false }
     if ($line.IndexOf($mullwiseWorkspace, [StringComparison]::OrdinalIgnoreCase) -ge 0) { return $false }
     return $true
 }
@@ -68,7 +68,7 @@ keep both in the same profile file.
 
 Limits:
 
-- It only filters lines starting with `rto` or containing the workspace path.
+- It only filters lines starting with `mwise` or containing the workspace path.
   A pasted thought that matches neither is still saved.
 - A line kept out of the saved file stays in the current session's in-memory
   history until the session ends. Close the window after sensitive work.
@@ -84,19 +84,19 @@ Limits:
 
 Use harmless text only.
 
-1. In a new session, run `echo mullwise-check-visible`, then `rto --help`.
+1. In a new session, run `echo mullwise-check-visible`, then `mwise --help`.
 2. Run `Get-Content (Get-PSReadLineOption).HistorySavePath -Tail 5`.
-3. The `echo` line should be there after the session saves it. The `rto --help` line should not.
+3. The `echo` line should be there after the session saves it. The `mwise --help` line should not.
 
 Lines are written as each command is accepted, so step 2 works in the same
-session. If `rto --help` appears, the handler is not loaded: run
+session. If `mwise --help` appears, the handler is not loaded: run
 `(Get-PSReadLineOption).AddToHistoryHandler` and check it is not empty.
 
 ### Find and scrub existing history
 
 1. Find the file: `(Get-PSReadLineOption).HistorySavePath`.
 2. Search it for what you want gone, for example
-   `Select-String -Path (Get-PSReadLineOption).HistorySavePath -Pattern 'rto'`.
+   `Select-String -Path (Get-PSReadLineOption).HistorySavePath -Pattern 'mwise'`.
 3. Close every PowerShell window. Open sessions can write the file back.
 4. Delete only the matching lines, or the whole file if you prefer:
    `Remove-Item (Get-PSReadLineOption).HistorySavePath`.
@@ -108,7 +108,7 @@ bytes may remain recoverable.
 
 Run this after real use, and before you hand the PC to anyone.
 
-- [ ] Delete old transcripts and tool-results under `%USERPROFILE%\.claude\projects\<RTO workspace>\`.
+- [ ] Delete old transcripts and tool-results under `%USERPROFILE%\.claude\projects\<Mullwise workspace>\`.
 - [ ] Check the `memory` folder there is empty.
 - [ ] Delete Desktop sessions, including scheduled-run sessions.
 - [ ] Scrub the PSReadLine history (above).
