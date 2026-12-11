@@ -20,6 +20,9 @@ the rest are still drafts in `design-plan.json`.
 - One user, one PC, one vault. Multi-user is P3.
 - **Out of scope:** malware running as the same OS user. It can read the keychain,
   the vault and the process memory, and v1 does not try to stop it.
+- **In scope:** other agent sessions on the same account, such as a coding session with
+  a shell in another folder. They are not malware. They are trusted tools that read
+  untrusted text, and they run as the same user. Section 4.3 gives the position.
 - **There is no disk encryption on this PC** (Windows Home, no Device Encryption).
   Vault encryption does not rely on it. Copies of text outside the vault are a
   residual risk (section 6).
@@ -50,6 +53,7 @@ the rest are still drafts in `design-plan.json`.
 | OS keychain | Trusted to hold the keychain key for the current user. |
 | Claude Code host files | Untrusted store of plaintext copies. Written by the host, not by Mullwise. |
 | Other MCP servers and connectors | Untrusted. They may be active in the same session. |
+| Other agent sessions on this account | Semi-trusted. A session in any other folder, often with a shell. It can be steered by text it reads, and it runs as the same OS user as the vault. |
 | Anthropic | Processes what Claude sees, under the user's account terms. Retention is theirs. |
 
 ```mermaid
@@ -67,6 +71,7 @@ flowchart LR
     Vault[(Encrypted vault)]
   end
   KC[(OS keychain)]
+  Agent[Other agent sessions, with a shell]
 
   User -->|types| LLM
   LLM <-->|"stdio, framed data"| MCP
@@ -78,6 +83,8 @@ flowchart LR
   CLI --> Vault
   MCP -->|key| KC
   CLI -->|key| KC
+  Agent -.->|"same user, file read"| Vault
+  Agent -.->|"same user, silent unlock"| KC
 ```
 
 Trust boundaries:
@@ -88,6 +95,9 @@ Trust boundaries:
 3. Mullwise to the host: the host writes plaintext copies Mullwise cannot control.
 4. Mullwise to the keychain: same-user only.
 5. Host to Anthropic: outside Mullwise's control.
+6. Other agent sessions to the vault and the keychain: there is no boundary the OS
+   enforces. Both belong to the same user. Only host permission rules and working
+   practice stand between them (section 4.3).
 
 ## 4. Seeded threats
 
@@ -106,6 +116,8 @@ at v1**. Mitigation IDs refer to section 5.
 | Information disclosure | Plaintext copies in host traces (transcripts, memory, spill, Terminal panel, history). | M5 |
 | Information disclosure | Key held only in the keychain is read by other software. Same-user malware is out of scope. | M7 |
 | Information disclosure | The MCP server inherits the host's full environment, including Claude Code session tokens (S1, `ADR-0005`). Logging or echoing it leaks them. | Allowlist-only logging; never log, echo or forward the environment |
+| Information disclosure | An agent session in another folder is steered by text it reads. It copies the vault file and asks the keychain for the key, which unlocks without a prompt for any same-user process. | M9. Residual risk remains (section 4.3) |
+| Tampering | The same session changes or deletes the vault file or the keychain entry. | M9 for the attempt; M4, M7 and backups for recovery |
 | Denial of service | Key loss makes the vault unreadable. | M7 |
 | Denial of service | Other DoS causes (corruption, lock contention). | To be completed at v1 |
 | Elevation of privilege | Excessive agency: Claude bulk-edits or bulk-marks records. | M2 |
@@ -123,6 +135,33 @@ at v1**. Mitigation IDs refer to section 5.
 | Unawareness | The user does not know what is retained and where. | M5 (`status` warning, docs) |
 | Non-compliance | To be completed at v1. | |
 
+### 4.3 Other agent sessions on the same account
+
+Found by the 2026-12-11 review (finding SEC-02, high). Position proposed on 2026-12-11,
+following the review's recommendation.
+
+**The threat.** The maintainer builds Mullwise with coding sessions that have a shell.
+Any such session, in any folder, runs as the same Windows user as the vault. It reads
+untrusted text: web pages, issue comments, dependency READMEs. If that text steers it,
+it can read the vault file and ask the OS credential store for the keychain key.
+`ADR-0002` makes that unlock silent for any same-user process, so encryption at rest
+does not stop this caller. `ADR-0009` protects one folder, the Mullwise workspace, and
+says nothing about the others.
+
+**The position.** Lower the chance, say plainly what is left, and offer a stricter mode.
+v1 does not claim to stop a steered same-user session.
+
+| Layer | What it does | What it does not do |
+|---|---|---|
+| User-scope deny rule for the vault folder ([host-hygiene.md](host-hygiene.md#other-agent-sessions-on-this-account)) | Blocks the host's file tools, and the shell commands the host can analyse, in every session on the account. S1 confirmed the rule blocks Read and Grep. | It is not a complete block. A script that opens the file itself, or a command that reads files without naming them, still gets through. It does not cover the keychain at all. |
+| Test vaults only in development | Sessions that work on this repository use the `env-test` key source and a throwaway vault folder. The real vault is never an input to development. [`CLAUDE.md`](../../CLAUDE.md) carries the rule to those sessions. | It is an instruction. A steered session can ignore it. |
+| Strict mode, for people who run shell-capable agents on the same account | Either passphrase unlock (`ADR-0002`, fallback 2), so the key is not in the keychain, or a separate OS account that owns the vault and its keychain entry. | Passphrase unlock is not built. A separate account costs convenience on every use. |
+| `status` warning | `status` states the residual risk in one line, so the user is not left unaware. | Nothing by itself. |
+
+The OS-level sandbox for shell commands would close most of the gap in the first row,
+but the host documents it for macOS, Linux and WSL2, not for native Windows, which is
+the v1 platform.
+
 ## 5. Mitigations
 
 | ID | Mitigation | Owner |
@@ -135,10 +174,14 @@ at v1**. Mitigation IDs refer to section 5.
 | M6 | Supply chain and repo: hardened pnpm, SHA-pinned actions, OSV, CodeQL, `ci-ok`, gitleaks, no user data in the repo, synthetic fixtures. | `ADR-0007`, [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |
 | M7 | Key custody: keychain key plus offline recovery code, locked mode when no key is available, monthly verify prompt, restore test. | `ADR-0002` |
 | M8 | Zero network in v1: import and global bans plus a net-guard preload on both OSes. The Node permission model is not relied on. | `ADR-0001`, `ADR-0003` |
+| M9 | Other agent sessions: user-scope deny rule for the vault folder, test vaults only in development, strict mode (passphrase unlock or a separate OS account), `status` warning. Lowers the chance; does not remove it (section 4.3). | This document, [`host-hygiene.md`](host-hygiene.md), [`CLAUDE.md`](../../CLAUDE.md), `ADR-0002` |
 
 ## 6. Residual risks
 
 - Same-user malware can read the keychain key and the vault.
+- A steered agent session on the same account can do the same. The user-scope deny
+  rule and the test-vault rule lower the chance. Only strict mode removes the silent
+  unlock, and only a separate OS account protects the vault file as well.
 - Host traces persist outside the vault: transcripts, Desktop sessions of any age,
   scheduled-run sessions, auto memory, tool-result spill files, the Terminal panel,
   shell history and Remote Control transcripts.
@@ -170,6 +213,7 @@ are in [`ADR-0005`](../architecture/adr/0005-packaging-workspace-scoped-plugin.m
 | When | Action |
 |---|---|
 | P0 | This skeleton. |
-| P1a, first-real-data gate | Write v1. Fill every **To be completed at v1** row. |
+| 2026-12-11 | Added other agent sessions on the same account (section 4.3, M9), from review finding SEC-02. |
+| P1a, first-real-data gate | Write v1. Fill every **To be completed at v1** row. Confirm the section 4.3 position and check its layers are in place. |
 | Every phase | Re-run the model and record changes. |
 | Before P2b | Full rewrite, plus a [`SECURITY.md`](../../SECURITY.md) revision. P2b is the first internet-facing phase. |
