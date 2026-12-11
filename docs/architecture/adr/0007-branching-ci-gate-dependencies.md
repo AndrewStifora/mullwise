@@ -22,7 +22,7 @@
    pre-push hook. PR titles are Conventional Commits.
 3. **Dependencies.**
    - Dependabot version updates cover GitHub Actions only, grouped weekly with a 7-day cooldown. Actions are pinned by SHA.
-   - npm dependencies are refreshed by hand. pnpm enforces `minimumReleaseAge` (3 days), `trustPolicy: no-downgrade`,
+   - npm dependencies are refreshed by hand for now. Renovate was chosen on 2026-12-01 (roadmap) and replaces this once its pnpm 11 support is confirmed. pnpm enforces `minimumReleaseAge` (3 days), `trustPolicy: no-downgrade`,
      `strictDepBuilds` and `blockExoticSubdeps`.
    - osv-scanner fails CI on any known advisory. Transitive fixes use `overrides` as security floors, each with a
      comment, until their parents catch up (#49).

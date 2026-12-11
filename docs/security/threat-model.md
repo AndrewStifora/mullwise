@@ -36,7 +36,7 @@ the rest are still drafts in `design-plan.json`.
 | Data key (DEK) | In memory while the server or CLI runs. Stored only wrapped. | Decrypts every record. |
 | Keychain key | OS credential store, via `@napi-rs/keyring`. | Unwraps the DEK without a prompt. |
 | Recovery code | Offline, held by the user. A 130-bit code through HKDF-SHA256. | Only way back in if the keychain entry is lost. |
-| Backups | Destination and cadence not yet decided (roadmap, deferred question 1). | A copy of the vault, so it needs the same protection. |
+| Backups | An encrypted backup in a local folder the user chooses, such as an external drive, with a weekly reminder (roadmap, 2026-12-01). | A copy of the vault, so it needs the same protection. |
 | Host traces | Claude Code transcripts, Desktop sessions, auto memory, tool-result spill files, Terminal panel, shell history. | Plaintext copies of thoughts outside the vault. |
 
 ## 3. Actors and trust boundaries
