@@ -27,12 +27,16 @@ Tool results are framed as data (`<mw:data>`) to resist prompt injection stored 
 | Phase | Outcome | Estimate |
 |---|---|---|
 | P0 | CI and required checks, spikes S1–S3, ADRs, and the **method trial** | 2–3 days + trial ≤10 days |
-| P1a | Daily use: capture, search, recall (brief/checklist/overview), mark items | ~weeks 2–3 |
-| P1b | Cross-refs, subject suggestions with approval, undo, views, weekly digest, evals and red team | ~weeks 4–5 |
-| P1.5 | Desktop Chat, rekey and forget, Remote Control runbook, deep scheduled tests | ~1 week |
+| P1a | Daily use: capture, search, recall (brief/checklist/overview), mark items | 5–7 focused days, plus the review additions |
+| P1b | Cross-refs, subject suggestions with approval, undo, views, weekly digest, evals and red team | 6–9 focused days |
+| P1.5 | Desktop Chat, rekey and forget, Remote Control runbook, deep scheduled tests | About 4 days |
 | P2a | Calendar, Trello/Dayhand and Pocket through existing connectors | 3–4 days |
 | P2b | Hosted write-only sealed inbox for phone capture (security gate) | 1–2 weeks |
 | P3 | Release pipeline, multi-user and more, when there is measured need | open |
+
+Estimates are durations of focused work, taken from the design plan. They are not calendar dates. The P1a figure
+predates the 2026-12-11 review, which added work to that phase (issues #64 to #70); it has not been re-estimated.
+Each phase has a GitHub milestone of the same name.
 
 Issues carry the matching phase label: `phase:0` for P0, `phase:1` for P1a, P1b and
 P1.5, `phase:2` for P2a and P2b, and `phase:3` for P3.
