@@ -1,6 +1,6 @@
 # ADR-0010: Identifier map
 
-- **Status:** Proposed. The server name and frame tags were decided on 2026-12-11. The CLI command is still open.
+- **Status:** Accepted. The maintainer decided the three open names on 2026-12-11.
 - **Date:** 2026-12-11
 - **Evidence:** The naming decision in [`../../product/naming.md`](../../product/naming.md); finding ARCH-01 in the
   [2026-12-11 review](../../review/2026-12-11/review.md); issue #63.
@@ -35,7 +35,7 @@ as the codename, and in the Phase 0 lab and spike folders, which are never shipp
 | Skill handle | not written down | `/mullwise` | Public | Medium |
 | Data frame tags | `<rto:data>` | `<mw:data>` | Wire | High. In the skill, contract tests and evals |
 | Refs object | `rto-refs` | `mw-refs` | Wire | High |
-| CLI command | `rto` | Open. See below | Public | Medium. It is in every runbook |
+| CLI command | `rto` | `mwise` | Public | Medium. It is in every runbook |
 | Package scope | `@rto/*` | `@mullwise/*` | Public if published | Low while private |
 | Workspace signal variable | `RTO_WORKSPACE` | `MULLWISE_WORKSPACE` | Internal | Low |
 | Other environment variables | not yet named | `MULLWISE_` prefix | Internal | Low |
@@ -50,25 +50,17 @@ The file names of backups and exports are set in ADR-0012 and follow the same ru
 
 - **MCP server name: `mwvault`.** The tool prefix is `mcp__plugin_mullwise_mwvault__`.
 - **Frame tags: `mw`.** Results are wrapped in `<mw:data>…</mw:data>`, followed by one `mw-refs` object. The short
-  form costs less context on every tool call. These are not commands, so the clash below does not affect them.
+  form costs less context on every tool call. These are not commands, so the command clash below does not affect
+  them.
+- **CLI command: `mwise`.** The maintainer's first choice was `mw`, on the condition that it was not already a command
+  for something else. It is: Wikimedia's MediaWiki developer CLI installs a command named `mw`
+  ([mediawiki.org/wiki/CLI](https://www.mediawiki.org/wiki/CLI)). `mwise` keeps the name short and close to the `mw`
+  tags. No command or npm package named `mwise` was found, checked on the maintainer's machine and on npm only.
+  Check again before the first public release.
 
-The rule above therefore has one stated exception: `mw` is the short form of `mullwise` for wire names.
+The rule above therefore has two stated exceptions: `mw` is the short form of `mullwise` in wire names, and `mwise`
+is the command.
 
-### Open point: the CLI command
-
-The maintainer chose `mw`, on the condition that it is not already a command for something else. It is:
-
-- Wikimedia's MediaWiki developer CLI installs a command named `mw` ([mediawiki.org/wiki/CLI](https://www.mediawiki.org/wiki/CLI)).
-- An unrelated npm package named `mw` exists. It is a middleware library and installs no command.
-
-No `mw` command exists on the maintainer's machine today. The clash matters only for a user who also has the
-MediaWiki tool, but a silent clash on `PATH` is a poor failure for a tool that guards a vault.
-
-| Candidate | For | Against |
-|---|---|---|
-| `mullwise` | The brand. No known clash. A user can alias it | Eight letters |
-| `mwise` | Short. No command or npm package of that name was found | Checked on one machine and on npm only |
-| `mw` | Shortest. Matches the frame tags | Clashes with the MediaWiki CLI |
 ## Consequences
 
 - The codename never reaches a user, a stored record or a published package.
