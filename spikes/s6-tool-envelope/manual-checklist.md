@@ -97,8 +97,12 @@ Only if a connector is signed in on this account, such as a calendar or a drive.
 
 | Step | Surface | Result | Claude Code or app version | Date |
 |---|---|---|---|---|
-| 1–6 | Code tab | | | |
-| 7 | In-process connector | | | |
-| 8–9 | Attachments, vault path | | | |
-| 10 | Scheduled session | | | |
-| 11 | Hook failure | | | |
+| 1–6 | Code tab | Pass, as reported by the maintainer | Desktop app, version not recorded | 2026-12-18 |
+| 7 | In-process connector | Pass, as reported by the maintainer | Desktop app, version not recorded | 2026-12-18 |
+| 8–9 | Attachments, vault path | Pass, as reported by the maintainer | Desktop app, version not recorded | 2026-12-18 |
+| 10 | Scheduled session | Pass, as reported by the maintainer | Desktop app, version not recorded | 2026-12-18 |
+| 11 | Hook failure | Pass, as reported by the maintainer | Desktop app, version not recorded | 2026-12-18 |
+
+The maintainer ran every step on 2026-12-18 and reported that all passed. Per-step observations (the tool count in
+step 5, the tool names in steps 6 and 7, and what Claude could read in step 8) were not written down, so this table
+records the outcome only. The setup was torn down the same day.

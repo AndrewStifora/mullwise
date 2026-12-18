@@ -1,7 +1,7 @@
 # Spike S6: default-deny tool envelope (issue #65)
 
-**Status: terminal half run on 2026-12-11, all required checks true. The manual checklist is still to do**, so
-ADR-0009 is not amended yet. The hook's own logic is tested in CI.
+**Status: done. Terminal half run on 2026-12-11, all required checks true. Manual checklist run on 2026-12-18, all
+steps passed as reported by the maintainer.** ADR-0009 carries the amendment. The hook's own logic is tested in CI.
 
 ## Terminal results (2026-12-11, Claude Code 2.1.340, Windows 11, Haiku)
 
